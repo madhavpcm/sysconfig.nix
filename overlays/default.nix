@@ -36,6 +36,7 @@ let
 in {
   default = final: prev:
     (linuxModifications final prev) // (stable-packages final prev)
-    // (unstable-packages final prev);
+    // (unstable-packages final prev)
+    // (inputs.apple-fonts.overlays.default final prev);
 
 }

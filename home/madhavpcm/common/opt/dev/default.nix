@@ -24,7 +24,9 @@ in {
         # Go
         claude-code go delve
         # containers
-        podman-compose;
+        podman-compose
+        # android
+        android-tools;
     })
     (builtins.attrValues { inherit (antigravity) google-antigravity; })
   ];

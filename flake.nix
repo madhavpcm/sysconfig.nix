@@ -60,6 +60,12 @@
     # Theming
     stylix.url = "github:danth/stylix/release-25.11";
     rose-pine-hyprcursor.url = "github:ndom91/rose-pine-hyprcursor";
+
+    # Fonts
+    apple-fonts = {
+      url = "github:Lyndeno/apple-fonts.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-secrets = {
       url =
         "git+ssh://git@github.com/madhavpcm/nix-sops.git?ref=main&shallow=1";
@@ -80,6 +86,19 @@
 
       # Architectures
       forAllSystems = nixpkgs.lib.genAttrs [ "x86_64-linux" ];
+
+      # All users are discovered automatically from the top-level directories
+      # of home/. Each directory is one user.
+      homeUsers = let
+        entries = builtins.readDir ./home;
+      in builtins.filter (name: entries.${name} == "directory")
+        (builtins.attrNames entries);
+
+      # Users that provide a per-host configuration for the given host
+      # (home/<user>/<host>.nix)
+      usersForHost = host:
+        builtins.filter (user:
+          builtins.pathExists (./home + "/${user}/${host}.nix")) homeUsers;
 
       # helper: pick pkgs for a given system
       pkgsFor = system: {
@@ -119,7 +138,10 @@
       formatter = forAllSystems
         (system: nixpkgs.legacyPackages.${system}.nixfmt-rfc-style);
 
-      # Hosts: configurations to be applied for each machine host
+      # Hosts: configurations to be applied for each machine host.
+      # Each host also attaches home-manager for every discovered user that
+      # has a config for it, so a single `nixos-rebuild switch --flake .#<host>`
+      # builds the host config AND switches home-manager for all users.
       nixosConfigurations = builtins.listToAttrs (map (host: {
         name = host;
         value = nixpkgs.lib.nixosSystem {
@@ -127,39 +149,30 @@
             inherit inputs outputs lib;
             isDarwin = false;
           };
-          modules = [ ./hosts/nixos/${host} ];
+          modules = [
+            ./hosts/nixos/${host}
+            ({ config, ... }: {
+              # Home-manager special args shared by all users (was previously
+              # passed via home-manager.lib.homeManagerConfiguration)
+              home-manager.extraSpecialArgs = {
+                inherit inputs;
+                hostSpec = config.hostSpec;
+                nixosUsers = config.users.users;
+                antigravity = inputs.antigravity-nix.packages.x86_64-linux;
+              };
+              # Attach each user's home config. home/<user>/<host>.nix is the
+              # user's per-host configuration.
+              home-manager.users = builtins.listToAttrs (map (user: {
+                name = user;
+                value.imports = [
+                  ./home/${user}/${host}.nix
+                  ./modules/common/host-spec.nix
+                ];
+              }) (usersForHost host));
+            })
+          ];
         };
       }) (builtins.attrNames (builtins.readDir ./hosts/nixos)));
-
-      foo = builtins.trace
-        "Config: ${self.nixosConfigurations.zenhammer.config.hostSpec}";
-      homeConfigurations = let
-        system = "x86_64-linux";
-        pkgs-sets = pkgsFor system;
-      in {
-        "madhavpcm@zenhammer" = home-manager.lib.homeManagerConfiguration {
-          modules = [
-            ./home/madhavpcm/zenhammer.nix
-            ./modules/common/host-spec.nix
-            # Configure nixpkgs for Home Manager
-            { nixpkgs.config.allowUnfree = true; }
-          ];
-          pkgs = pkgs-sets.default;
-          extraSpecialArgs = {
-            inherit inputs;
-            outputs = self.outputs;
-            lib = lib.extend (_: _: inputs.home-manager.lib);
-            hostSpec = self.nixosConfigurations.zenhammer.config.hostSpec;
-            # Make stable and unstable packages available
-            pkgs-stable = pkgs-sets.stable;
-            pkgs-unstable = pkgs-sets.unstable;
-            # Pass user configuration from NixOS
-            nixosUsers = self.nixosConfigurations.zenhammer.config.users.users;
-            # Make antigravity packages available
-            antigravity = inputs.antigravity-nix.packages.${system};
-          };
-        };
-      };
 
       # DevShell: Custom shell for bootstrapping on new hosts, modifying nix-config, and secrets management
       devShells = forAllSystems (system:

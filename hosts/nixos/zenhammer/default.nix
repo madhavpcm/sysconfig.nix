@@ -154,9 +154,11 @@
 
   users.users.madhavpcm = {
     isNormalUser = true;
-    extraGroups = [ "wheel" ]; # Enable ‘sudo’ for the user.
+    extraGroups = [ "wheel" "adbusers" ]; # Enable ‘sudo’ for the user.
     packages = with pkgs; [ tree curl git ];
   };
+
+  programs.adb.enable = true;
 
   programs.dconf.profiles.user.databases = [{
     lockAll = true;
