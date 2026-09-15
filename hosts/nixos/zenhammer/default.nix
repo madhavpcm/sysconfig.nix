@@ -1,14 +1,21 @@
 # #####################################################
 #
 # zenhammer - Dream build
-# NixOS - Ryzen 9 7900x, Radeon 9060 XT, 32 GiB RAM 
+# NixOS - Ryzen 9 7900x, Radeon 9060 XT, 32 GiB RAM
 #
-###################################################### 
-
-{ inputs, config, lib, pkgs, ... }:
+######################################################
 
 {
-  imports = lib.flatten [ # Include the results of the hardware scan.
+  inputs,
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+{
+  imports = lib.flatten [
+    # Include the results of the hardware scan.
     ./hardware-configuration.nix
     inputs.hardware.nixosModules.common-cpu-amd
     inputs.hardware.nixosModules.common-gpu-amd
@@ -21,6 +28,7 @@
       "hosts/common/opt/services/bluetooth.nix" # pipewire and cli controls
       "hosts/common/opt/audio.nix" # pipewire and cli controls
       "hosts/common/opt/gaming.nix" # steam, gamescope, gamemode, and related hardware
+      "hosts/common/opt/gnome.nix" # gnome desktop, gnome-tweaks, and refine
       "hosts/common/opt/hyprland.nix" # window manager
       "hosts/common/opt/k8s.nix" # k8s
       "hosts/common/opt/net-tools.nix" # network debugging tools
@@ -36,8 +44,7 @@
     hostName = "zenhammer";
     # useYubikey = lib.mkForce true;
     hdr = lib.mkForce true;
-    persistFolder =
-      "/persist"; # added for "completion" because of the disko spec that was used even though impermanence isn't actually enabled here yet.
+    persistFolder = "/persist"; # added for "completion" because of the disko spec that was used even though impermanence isn't actually enabled here yet.
   };
 
   # Use the systemd-boot EFI boot loader.
@@ -73,7 +80,12 @@
     hostName = "zenhammer"; # Define your hostname.
     networkmanager.enable = true;
     firewall.enable = true;
-    firewall.allowedTCPPorts = [ 80 443 22 6443 ];
+    firewall.allowedTCPPorts = [
+      80
+      443
+      22
+      6443
+    ];
     firewall.trustedInterfaces = [ "virbr0" ];
     extraHosts = ''
       192.168.1.50 kawaserver
@@ -111,8 +123,9 @@
       alsa.support32Bit = true; # Essential for 32-bit audio support
     };
     libinput.enable = false; # Touchpad not needed in desktop
-    flatpak = { enable = true; };
-    desktopManager = { gnome.enable = true; };
+    flatpak = {
+      enable = true;
+    };
     displayManager = {
       gdm = {
         enable = true;
@@ -124,7 +137,6 @@
       excludePackages = with pkgs; [ xterm ];
     };
     udev = {
-      packages = with pkgs; [ gnome-settings-daemon ];
       extraRules = ''
         # Intel RAPL energy usage file
         			ACTION=="add", SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", RUN+="${pkgs.coreutils}/bin/chmod 444 /sys/class/powercap/intel-rapl/intel-rapl:0/energy_uj"
@@ -150,24 +162,22 @@
   };
   #hardware.graphics.package = lib.mkForce pkgs.unstable.mesa.drivers;
   hardware.amdgpu.initrd.enable = true; # load amdgpu kernelModules in stage 1.
-  hardware.amdgpu.opencl.enable =
-    true; # OpenCL support - general compute API for gpu
+  hardware.amdgpu.opencl.enable = true; # OpenCL support - general compute API for gpu
 
   users.users.madhavpcm = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "adbusers" ]; # Enable ‘sudo’ for the user.
-    packages = with pkgs; [ tree curl git ];
+    extraGroups = [
+      "wheel"
+      "adbusers"
+    ]; # Enable ‘sudo’ for the user.
+    packages = with pkgs; [
+      tree
+      curl
+      git
+    ];
   };
 
   programs.adb.enable = true;
-
-  programs.dconf.profiles.user.databases = [{
-    lockAll = true;
-    settings = {
-      "org/gnome/desktop/interface" = { accent-color = "red"; };
-      "org/gnome/desktop/input-sources" = { xkb-options = [ "ctrl:nocaps" ]; };
-    };
-  }];
 
   #nix.settings.experimental-features = [ "nix-command" "flakes" ];
   #nix.nixPath = [
@@ -179,4 +189,3 @@
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
 }
-

@@ -1,9 +1,10 @@
 { pkgs, ... }: {
-  # Pre 25.11
-  home.packages = builtins.attrValues { inherit (pkgs) gnome-tweaks; };
-  services.xserver.enable = true;
-  services.xserver.displayManager.gdm.enable = true;
-  services.xserver.desktopManager.gnome.enable = true;
+  environment.systemPackages = with pkgs; [ gnome-tweaks refine ];
+
+  # As of 25.11
+  services.displayManager.gdm.enable = true;
+  services.desktopManager.gnome.enable = true;
+
   system.activationScripts.gdm_config = {
     deps = [ "specialfs" ];
     text = ''
@@ -20,18 +21,9 @@
     '';
   };
 
-  # As of 25.11
-  #services.displayManager.gdm.enable = true;
-  #services.desktopManager.gnome.enable = true;
-
-  # Common
   services.udev.packages = with pkgs; [ gnome-settings-daemon ];
   programs.dconf.profiles.user.databases = [{
     lockAll = true;
-    settings = {
-      "org/gnome/desktop/interface" = { accent-color = "red"; };
-      "org/gnome/desktop/input-sources" = { xkb-options = [ "ctrl:nocaps" ]; };
-    };
+    settings = { "org/gnome/desktop/interface" = { accent-color = "red"; }; };
   }];
 }
-
