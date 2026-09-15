@@ -12,6 +12,7 @@ in {
     (map lib.custom.relativeToRoot [
       "modules/common/host-spec.nix"
       "hosts/common/core/${platform}.nix"
+      "hosts/common/core/fonts.nix"
       #"hosts/common/core/services" #not used yet
       "hosts/common/core/sops.nix"
       "hosts/common/users/god/"

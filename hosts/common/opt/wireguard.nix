@@ -8,7 +8,7 @@
   networking.nat.externalInterface = "enp16s0";
   networking.nat.internalInterfaces = [ "wg0" ];
   networking.firewall = {
-    allowedUDPPorts = [ 51820 52000 8559 8554 52001 5201 ];
+    allowedUDPPorts = [ 51820 53317 52000 41641 8559 8554 52001 5201 ];
     allowedTCPPorts = [ 52000 52001 5201 ];
   };
 

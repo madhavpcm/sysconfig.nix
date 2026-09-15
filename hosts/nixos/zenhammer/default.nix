@@ -23,6 +23,7 @@
       "hosts/common/opt/gaming.nix" # steam, gamescope, gamemode, and related hardware
       "hosts/common/opt/hyprland.nix" # window manager
       "hosts/common/opt/k8s.nix" # k8s
+      "hosts/common/opt/net-tools.nix" # network debugging tools
       "hosts/common/opt/vpn.nix" # vpn
       "hosts/common/opt/vlc.nix" # media player
       "hosts/common/opt/virt.nix" # vritualization
