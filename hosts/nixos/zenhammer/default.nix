@@ -5,13 +5,7 @@
 #
 ######################################################
 
-{
-  inputs,
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ inputs, config, lib, pkgs, ... }:
 
 {
   imports = lib.flatten [
@@ -44,7 +38,8 @@
     hostName = "zenhammer";
     # useYubikey = lib.mkForce true;
     hdr = lib.mkForce true;
-    persistFolder = "/persist"; # added for "completion" because of the disko spec that was used even though impermanence isn't actually enabled here yet.
+    persistFolder =
+      "/persist"; # added for "completion" because of the disko spec that was used even though impermanence isn't actually enabled here yet.
   };
 
   # Use the systemd-boot EFI boot loader.
@@ -80,15 +75,10 @@
     hostName = "zenhammer"; # Define your hostname.
     networkmanager.enable = true;
     firewall.enable = true;
-    firewall.allowedTCPPorts = [
-      80
-      443
-      22
-      6443
-    ];
+    firewall.allowedTCPPorts = [ 80 443 22 6443 ];
     firewall.trustedInterfaces = [ "virbr0" ];
     extraHosts = ''
-      192.168.1.50 kawaserver
+      192.168.50.99 kawaserver
     '';
   };
 
@@ -97,6 +87,7 @@
   environment.systemPackages = with pkgs; [
     openrgb-with-all-plugins
     v4l-utils
+    android-tools
   ];
   services = {
     rsyslogd = {
@@ -123,15 +114,8 @@
       alsa.support32Bit = true; # Essential for 32-bit audio support
     };
     libinput.enable = false; # Touchpad not needed in desktop
-    flatpak = {
-      enable = true;
-    };
-    displayManager = {
-      gdm = {
-        enable = true;
-        wayland = true;
-      };
-    };
+    flatpak = { enable = true; };
+    displayManager = { gdm = { enable = true; }; };
     xserver = {
       enable = true;
       excludePackages = with pkgs; [ xterm ];
@@ -162,22 +146,16 @@
   };
   #hardware.graphics.package = lib.mkForce pkgs.unstable.mesa.drivers;
   hardware.amdgpu.initrd.enable = true; # load amdgpu kernelModules in stage 1.
-  hardware.amdgpu.opencl.enable = true; # OpenCL support - general compute API for gpu
+  hardware.amdgpu.opencl.enable =
+    true; # OpenCL support - general compute API for gpu
 
   users.users.madhavpcm = {
     isNormalUser = true;
-    extraGroups = [
-      "wheel"
-      "adbusers"
-    ]; # Enable ‘sudo’ for the user.
-    packages = with pkgs; [
-      tree
-      curl
-      git
-    ];
+    extraGroups = [ "wheel" "adbusers" ]; # Enable ‘sudo’ for the user.
+    packages = with pkgs; [ tree curl git ];
   };
 
-  programs.adb.enable = true;
+  # programs.adb.enable = true;
 
   #nix.settings.experimental-features = [ "nix-command" "flakes" ];
   #nix.nixPath = [
@@ -185,7 +163,8 @@
   #  "nixpkgs=/nix/var/nix/profiles/per-user/root/channels/nixos"
   #  "/nix/var/nix/profiles/per-user/root/channels"
   #];
-  system.stateVersion = "25.11"; # Did you read the comment?
+  system.stateVersion = "26.05"; # Did you read the comment?
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  documentation.nixos.enable = false;
 
 }

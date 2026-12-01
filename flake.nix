@@ -2,9 +2,9 @@
   description = "sysconfig.nix configuration by madhavpcm";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     # The next two are for pinning to stable vs unstable regardless of what the above is set to
     # This is particularly useful when an upcoming stable release is in beta because you can effectively
     # keep 'nixpkgs-stable' set to stable for critical packages while setting 'nixpkgs' to the beta branch to
@@ -15,7 +15,7 @@
 
     hardware.url = "github:nixos/nixos-hardware";
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.11";
+      url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -45,7 +45,7 @@
 
     # vim4LMFQR!
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-25.11";
+      url = "github:nix-community/nixvim/nixos-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
       #url = "github:nix-community/nixvim";
       #inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -58,8 +58,14 @@
     };
 
     # Theming
-    stylix.url = "github:danth/stylix/release-25.11";
-    rose-pine-hyprcursor.url = "github:ndom91/rose-pine-hyprcursor";
+    stylix = {
+      url = "github:danth/stylix/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    rose-pine-hyprcursor = {
+      url = "github:ndom91/rose-pine-hyprcursor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Fonts
     apple-fonts = {
@@ -89,16 +95,15 @@
 
       # All users are discovered automatically from the top-level directories
       # of home/. Each directory is one user.
-      homeUsers = let
-        entries = builtins.readDir ./home;
+      homeUsers = let entries = builtins.readDir ./home;
       in builtins.filter (name: entries.${name} == "directory")
-        (builtins.attrNames entries);
+      (builtins.attrNames entries);
 
       # Users that provide a per-host configuration for the given host
       # (home/<user>/<host>.nix)
       usersForHost = host:
-        builtins.filter (user:
-          builtins.pathExists (./home + "/${user}/${host}.nix")) homeUsers;
+        builtins.filter
+        (user: builtins.pathExists (./home + "/${user}/${host}.nix")) homeUsers;
 
       # helper: pick pkgs for a given system
       pkgsFor = system: {
@@ -164,10 +169,8 @@
               # user's per-host configuration.
               home-manager.users = builtins.listToAttrs (map (user: {
                 name = user;
-                value.imports = [
-                  ./home/${user}/${host}.nix
-                  ./modules/common/host-spec.nix
-                ];
+                value.imports =
+                  [ ./home/${user}/${host}.nix ./modules/common/host-spec.nix ];
               }) (usersForHost host));
             })
           ];

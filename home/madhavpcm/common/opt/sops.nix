@@ -1,7 +1,7 @@
 # hosts level sops. see home/[user]/common/optional/sops.nix for home/user level
 
-{ pkgs, lib, inputs, config, nixosUsers,... }:
-let 
+{ pkgs, lib, inputs, config, nixosUsers, ... }:
+let
   sopsFolder = (builtins.toString inputs.nix-secrets);
   homeDirectory = config.home.homeDirectory;
 in {
@@ -12,6 +12,10 @@ in {
     #    defaultSopsFile = "${secretsFile}";
     defaultSopsFile = "${sopsFolder}/secrets.yaml";
     validateSopsFiles = false;
+    #package =
+    #  inputs.sops-nix.packages.${pkgs.stdenv.hostPlatform.system}.sops-install-secrets.override {
+    #    buildGoModule = pkgs.unstable.buildGo126Module;
+    #  };
     age = {
       # automatically import host SSH keys as age keys
       sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
@@ -25,8 +29,8 @@ in {
     # the secrets decrypted by the host key, which allows home-manager secrets to work without manually copying over
     # the age key.
     secrets = lib.mkMerge [{
-    # These age keys are are unique for the user on each host and are generated on their own (i.e. they are not derived
-    # from an ssh key).
+      # These age keys are are unique for the user on each host and are generated on their own (i.e. they are not derived
+      # from an ssh key).
 
       "keys/${config.home.username}" = {
         # owner = nixosUsers.${config.home.username}.name;

@@ -2,8 +2,7 @@
   hardware.xone.enable = true; # xbox controller
   environment.systemPackages = with pkgs; [
     # Choose one of the following:
-    wineWowPackages.stable # Recommended for most (32-bit & 64-bit)
-    wineWowPackages.staging # For latest features/wayland support
+    wineWow64Packages.stable
     winetricks # Helper script for installing libraries
   ];
 
@@ -17,12 +16,11 @@
       package = pkgs.steam.override {
         extraPkgs = pkgs:
           (builtins.attrValues {
-            inherit (pkgs.xorg) libXcursor libXi libXinerama libXScrnSaver;
-
             inherit (pkgs.stdenv.cc.cc) lib;
 
             inherit (pkgs)
-              libpng libpulseaudio libvorbis libkrb5 keyutils gperftools;
+              libpng libpulseaudio libvorbis libkrb5 keyutils gperftools
+              libxscrnsaver libxcursor libxi libxinerama;
           });
       };
       extraCompatPackages = [ pkgs.unstable.proton-ge-bin ];

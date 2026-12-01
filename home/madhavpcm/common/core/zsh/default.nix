@@ -78,8 +78,8 @@ in {
 
     shellAliases = {
       cat = "bat --paging=never";
-      diff = "batdiff";
-      grep = "batgrep";
+      # diff = "batdiff";
+      # grep = "batgrep";
       man = "batman";
 
       doc = "cd $HOME/documents";

@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+{ pkgs, ... }: {
   environment.systemPackages = with pkgs; [
     # Core Wayland utilities
     wayland
@@ -14,11 +13,11 @@
 
     # Clipboard and input
     wl-clipboard
-    grim        # screenshot
-    slurp       # region selector
-    kanshi      # output profiles
-    wtype       # virtual keyboard input
-    swww
+    grim # screenshot
+    slurp # region selector
+    kanshi # output profiles
+    wtype # virtual keyboard input
+    awww
 
     # Useful for debugging Wayland sessions
     wayland-utils

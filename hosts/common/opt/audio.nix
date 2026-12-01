@@ -17,7 +17,7 @@
   environment.systemPackages = with pkgs; [
     playerctl
     # pamixer
-    helvum
+    crosspipe
     neovim
     pavucontrol
   ];

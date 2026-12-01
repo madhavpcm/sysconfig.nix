@@ -24,7 +24,7 @@ in {
   home = {
     username = lib.mkDefault hostSpec.username;
     homeDirectory = lib.mkDefault hostSpec.home;
-    stateVersion = lib.mkDefault "25.11";
+    stateVersion = lib.mkDefault "26.05";
     sessionPath = [ "$HOME/.local/bin" "$HOME/scripts/talon_scripts" ];
     sessionVariables = {
       FLAKE = "$HOME/src/nix/nix-config";
@@ -94,9 +94,9 @@ in {
 
   in [ jq5 ] ++ builtins.attrValues {
     inherit (pkgs)
-      copyq coreutils curl eza dust fd findutils fzf jq nix-tree neofetch ncdu
-      pciutils pfetch pre-commit p7zip ripgrep steam-run usbutils tree unzip
-      unrar wev wget xdg-utils xdg-user-dirs yq-go zip;
+      copyq coreutils curl eza dust fd findutils fzf jq nix-tree ncdu pciutils
+      pfetch pre-commit p7zip ripgrep steam-run usbutils tree unzip unrar wev
+      wget xdg-utils xdg-user-dirs yq-go zip;
   };
 
   nix = {
