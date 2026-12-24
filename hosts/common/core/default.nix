@@ -36,7 +36,8 @@ in {
 
   # System-wide packages, in case we log in as root
   environment.systemPackages =
-    [ pkgs.openssh pkgs.nettools pkgs.stable.google-antigravity ];
+    [ pkgs.openssh pkgs.nettools ]
+    ++ lib.optional (!config.hostSpec.isServer) pkgs.stable.google-antigravity;
 
   # Force home-manager to use global packages
   home-manager.useGlobalPkgs = true;
