@@ -72,6 +72,15 @@
     ];
   };
 
+  # ========== Tailscale ==========
+  # Join once with `sudo tailscale up`. The login is kept in /var/lib/tailscale
+  # and reconnects on boot. Disable key expiry for this machine in the Tailscale
+  # admin console, or it drops off the network when the key expires.
+  services.tailscale = {
+    enable = true;
+    openFirewall = true; # direct connections instead of relays
+  };
+
   # ========== SSH ==========
   services.openssh = {
     enable = true; # also opens port 22
@@ -107,7 +116,7 @@
   };
 
   # ========== Desktop ==========
-  # GNOME suspends when idle, which would take the server down. Block all sleep.
+  # Runs 24/7. GNOME suspends when idle, so block suspend and hibernate.
   systemd.targets = {
     sleep.enable = false;
     suspend.enable = false;
@@ -115,12 +124,51 @@
     hybrid-sleep.enable = false;
   };
   services.displayManager.gdm.autoSuspend = false;
+  # It is a laptop: keep running with the lid closed
+  services.logind.settings.Login = {
+    HandleLidSwitch = "ignore";
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitchDocked = "ignore";
+  };
+  # Power outage: the battery carries it, then shut down cleanly when it is
+  # nearly empty. The default is to sleep, which is blocked above.
+  # Starting again when power returns is a BIOS setting (Wake on AC).
+  services.upower.criticalPowerAction = "PowerOff";
+
+  # Someone only has to press the power button: everything must come up without
+  # a login or keyboard.
+  # If a disk fails to mount, carry on so ssh still works, instead of waiting at
+  # a rescue prompt.
+  systemd.enableEmergencyMode = false;
+  # Start k3s after /data has been tried, so pods do not write to the empty
+  # folder underneath. k3s still starts if the pool is missing.
+  systemd.services.k3s = {
+    wants = [ "data.mount" ];
+    after = [ "data.mount" ];
+  };
   programs.dconf.profiles.user.databases = [{
     settings."org/gnome/settings-daemon/plugins/power" = {
       sleep-inactive-ac-type = "nothing";
       sleep-inactive-battery-type = "nothing";
     };
   }];
+
+  # Printers and scanners. Most network and recent USB ones need no driver.
+  services.printing.enable = true;
+  services.avahi = {
+    enable = true; # finds them on the network
+    nssmdns4 = true;
+    openFirewall = true;
+  };
+  hardware.sane = {
+    enable = true;
+    extraBackends = [ pkgs.sane-airscan ];
+  };
+
+  # For apps that are not in nixpkgs, such as Zen:
+  #   flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  #   flatpak install flathub app.zen_browser.zen
+  services.flatpak.enable = true;
 
   xdg.mime.defaultApplications = {
     "text/html" = "firefox.desktop";

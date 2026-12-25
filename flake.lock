@@ -470,10 +470,10 @@
     "nix-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1774028981,
-        "narHash": "sha256-OLva4xSwo326E63zbgByD98FdyPX39Pz8L50nS1ls00=",
+        "lastModified": 1798196475,
+        "narHash": "sha256-AXbHK9FiCkor20MwALJY5EBp+3XR7GGBkbJAPiaU9Ww=",
         "ref": "main",
-        "rev": "18142646ff2bbddb68540849baf8ca112fc10fd5",
+        "rev": "d40af65e6b53a92c33c091cf28226d3442ad59fa",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/madhavpcm/nix-sops.git"
