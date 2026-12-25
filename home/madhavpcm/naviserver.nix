@@ -1,5 +1,5 @@
-# Takes the shell and CLI parts of common/core and leaves out kitty, fonts and
-# the desktop packages. GNOME and Firefox come from the host config.
+# Takes the shell and CLI parts of common/core and leaves out fonts and the
+# desktop packages. GNOME and Firefox come from the host config.
 { pkgs, hostSpec, ... }:
 let
   # AI vocal remover (Demucs). It is not in nixpkgs, so uv downloads it on first
@@ -29,6 +29,7 @@ let
   };
 in {
   imports = [
+    ./common/core/kitty
     ./common/core/zsh
 
     ./common/core/bash.nix

@@ -43,6 +43,9 @@
     };
   };
 
+  # Windows drives, through ntfs-3g
+  boot.supportedFilesystems = [ "ntfs" ];
+
   # ========== ZFS (/data) ==========
   boot.zfs.forceImportRoot = false; # root is not on ZFS
   services.zfs = {
@@ -185,6 +188,7 @@
     liberation_ttf
     fira-code
     meslo-lgs-nf # powerlevel10k prompt symbols
+    nerd-fonts.jetbrains-mono # kitty
   ]);
 
   services.kanata.enable = lib.mkForce false; # keyboard remapping
@@ -192,10 +196,37 @@
 
   environment.systemPackages = with pkgs; [
     htop
-    kubernetes-helm
-    k9s
     nvme-cli
     smartmontools
+
+    # Kubernetes, on top of kubectl, kubectx and kubens from k8s.nix
+    kubecolor # kubectl with colors
+    kubectl-neat # hides clutter in -o yaml
+    kubectl-tree # shows what owns what
+    kubernetes-helm
+    kustomize
+    stern # logs from many pods at once
+
+    # Hardware
+    lm_sensors # sensors
+    lshw
+    pciutils # lspci
+    usbutils # lsusb
+
+    # Network, on top of net-tools.nix
+    ethtool # link speed and driver
+    iperf3 # bandwidth test
+    iw # wifi
+    lsof
+    tshark # packet capture with decoding
+
+    # AMD GPUs
+    amdgpu_top # usage, clocks, power and sensors per GPU
+    libva-utils # vainfo, video decoding
+    mesa-demos # glxinfo
+    nvtopPackages.amd # nvtop, usage per process
+    radeontop
+    vulkan-tools # vulkaninfo
   ];
 
   # Watch the health of both SSDs

@@ -111,6 +111,10 @@ in {
       jc = "$just check";
       jct = "$just check-trace";
 
+      # The kubectl ones are in ./kubealiases
+      kx = "kubectx";
+      kn = "kubens";
+
       e = "nvim";
       vi = "nvim";
       vim = "nvim";
