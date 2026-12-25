@@ -5,7 +5,7 @@
 #
 ######################################################
 
-{ inputs, lib, pkgs, ... }:
+{ inputs, config, lib, pkgs, ... }:
 
 {
   imports = lib.flatten [
@@ -26,6 +26,12 @@
   hostSpec = {
     hostName = "naviserver";
     isServer = true;
+  };
+
+  # Own secrets file, so this machine cannot decrypt anyone else's secrets
+  hostSecrets = {
+    file = "${config.hostSpec.hostName}.yaml";
+    installUserKey = false;
   };
 
   boot.loader = {
